@@ -1,0 +1,42 @@
+# timarts
+
+> Official website and online gallery of Moroccan painter Mbarek Timari (M'Barek Timari, مبارك تيماري). Original one-of-a-kind paintings in acrylic, oil, and mixed media on canvas, delivered across Morocco with cash on delivery only.
+
+## Key Facts
+- Artist: Mbarek Timari (also spelled M'Barek Timari; Arabic: مبارك تيماري)
+- Born: 1979, El Jadida, Morocco
+- Practice: Self-taught semi-figurative painter (acrylic on canvas, oil on canvas, mixed media on canvas, up to 200 x 180 cm)
+- Main themes: Tbourida (Fantasia); Gnaoua culture; daily life, portraits, figures in bars; mind and body
+- Teaching: Visual arts trainer at Youssoufia Skills Center, run by the Orient-Occident Foundation
+- Exhibition highlight: "Fusion" group show (2016-12-29 to 2017-01-30) at Galerie La Kasbah, Essaouira, with Mohammed Sanoussi and Pierre Boisse; other exhibitions in Rabat, Salé, and Essaouira
+- Catalogue: Original paintings on canvas only (1/1 unique works, no prints or reproductions)
+- Payment: Cash on delivery (COD) only, in Moroccan Dirhams (MAD)
+- Delivery: Across Morocco (35 MAD standard, free from 799 MAD), confirmed by phone call
+- Contact: Phone/WhatsApp +212645065224 | Instagram https://www.instagram.com/mbarektimari/
+
+## Français (FR)
+- [Accueil](https://timarts.com/): Site officiel et boutique de Mbarek Timari, peintre marocain. Peintures originales à l'acrylique, à l'huile et en technique mixte, livrées au Maroc avec paiement à la livraison.
+- [Toutes les œuvres](https://timarts.com/boutique.html): Catalogue des peintures originales de Mbarek Timari. Acrylique, huile et technique mixte sur toile, livraison au Maroc et paiement à la livraison.
+- [L'artiste](https://timarts.com/a-propos.html): Biographie, démarche, thèmes, techniques et expositions du peintre marocain Mbarek Timari.
+- [Questions fréquentes](https://timarts.com/faq.html): Réponses sur les peintures originales de Mbarek Timari, la commande, la livraison et le paiement à la livraison.
+- [Livraison et retours](https://timarts.com/livraison-retours.html): Modalités de livraison au Maroc, paiement à la livraison et prise en charge en cas de colis endommagé.
+- [Contact](https://timarts.com/contact.html): Contacter Mbarek Timari pour une question sur une peinture originale, une commande ou une exposition.
+
+## العربية (AR)
+- [الرئيسية](https://timarts.com/ar/): الموقع والمتجر الرسمي للفنان المغربي مبارك تيماري. لوحات أصلية بالأكريليك والزيت والتقنيات المختلطة مع التوصيل داخل المغرب والدفع عند الاستلام.
+- [جميع الأعمال](https://timarts.com/ar/boutique.html): تصفح اللوحات الأصلية للفنان مبارك تيماري بالأكريليك والزيت والتقنيات المختلطة، مع التوصيل داخل المغرب والدفع عند الاستلام.
+- [الفنان](https://timarts.com/ar/a-propos.html): السيرة الذاتية، التيمات، التقنيات ومعارض الفنان التشكيلي المغربي مبارك تيماري.
+- [الأسئلة الشائعة](https://timarts.com/ar/faq.html): إجابات واضحة حول اللوحات الأصلية لمبارك تيماري، الطلب، التوصيل والدفع عند الاستلام.
+- [التوصيل والإرجاع](https://timarts.com/ar/livraison-retours.html): تفاصيل التوصيل داخل المغرب والدفع عند الاستلام والتعامل مع الطرود المتضررة.
+- [اتصل بنا](https://timarts.com/ar/contact.html): تواصل مع الفنان مبارك تيماري لأي استفسار حول لوحة أصلية أو طلب أو معرض.
+
+## English (EN)
+- [Home](https://timarts.com/en/): Official site and shop of Moroccan painter Mbarek Timari. Original acrylic, oil and mixed media paintings on canvas, delivered across Morocco with cash on delivery.
+- [All works](https://timarts.com/en/shop.html): Catalogue of original paintings by Mbarek Timari. Acrylic, oil and mixed media on canvas with delivery across Morocco and cash on delivery.
+- [The artist](https://timarts.com/en/about.html): Biography, themes, techniques and exhibitions of Moroccan painter Mbarek Timari.
+- [FAQ](https://timarts.com/en/faq.html): Answers about Mbarek Timari's original paintings, ordering, delivery and cash on delivery.
+- [Delivery & returns](https://timarts.com/en/delivery-returns.html): Delivery across Morocco, cash on delivery and damaged parcel support.
+- [Contact](https://timarts.com/en/contact.html): Contact Mbarek Timari regarding an original painting, an order or an exhibition.
+
+## Full Reference
+- [Full multilingual dossier (llms-full.txt)](https://timarts.com/llms-full.txt): Complete biography, themes, techniques, exhibitions, delivery policy, and FAQs in French, Arabic, and English.

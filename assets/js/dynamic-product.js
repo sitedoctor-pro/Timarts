@@ -407,7 +407,30 @@
     const dim = window.formatArtworkDimensions ? window.formatArtworkDimensions(p, lang) : '';
     const tech = window.formatArtworkTechnique ? window.formatArtworkTechnique(p, lang) : '';
 
-    document.title = `${L.name || 'Artwork'} · timarts`;
+    const pageTitle = `${L.name || 'Artwork'} · Mbarek Timari · timarts`;
+    const metaDesc = [L.short || L.long || '', dim, tech, T.cod].filter(Boolean).join(' · ').slice(0, 160);
+    const canonicalProductUrl = `https://timarts.com${lang === 'fr' ? '/product.html' : `/${lang}/product.html`}?id=${encodeURIComponent(p.slug || p.id)}`;
+
+    document.title = pageTitle;
+
+    // Update dynamic SEO & Open Graph tags for crawlers and social sharing
+    const setMeta = (selector, attr, value) => {
+      if (!value) return;
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute(attr, value);
+    };
+    setMeta('meta[name="description"]', 'content', metaDesc);
+    setMeta('link[rel="canonical"]', 'href', canonicalProductUrl);
+    setMeta('meta[property="og:type"]', 'content', 'product');
+    setMeta('meta[property="og:title"]', 'content', pageTitle);
+    setMeta('meta[property="og:description"]', 'content', metaDesc);
+    setMeta('meta[property="og:url"]', 'content', canonicalProductUrl);
+    setMeta('meta[property="og:image"]', 'content', imgs[0] || '');
+    setMeta('meta[property="og:image:alt"]', 'content', L.name || 'Mbarek Timari');
+    setMeta('meta[name="twitter:title"]', 'content', pageTitle);
+    setMeta('meta[name="twitter:description"]', 'content', metaDesc);
+    setMeta('meta[name="twitter:image"]', 'content', imgs[0] || '');
+    setMeta('meta[name="twitter:image:alt"]', 'content', L.name || 'Mbarek Timari');
 
     const avail = window.artworkAvailability ? window.artworkAvailability(p) : (p.stock ? 'available' : 'unavailable');
     const schemaAvailability =
@@ -417,28 +440,65 @@
         ? 'https://schema.org/SoldOut'
         : 'https://schema.org/OutOfStock';
 
-    // Inject structured data (VisualArtwork + Product Offer) for search engines
+    // Inject rich Schema.org @graph (VisualArtwork + Product + OfferShippingDetails + BreadcrumbList)
     try {
       document.querySelector('script[data-artwork-ld]')?.remove();
-      const ld = {
-        '@context': 'https://schema.org',
+      const priceNum = Number(p.basePrice || 0);
+      const shippingCost = priceNum >= 799 ? 0 : 35;
+      const artworkNode = {
         '@type': ['VisualArtwork', 'Product'],
+        '@id': `${canonicalProductUrl}#artwork`,
         name: L.name || 'Artwork',
-        description: L.short || L.long || '',
+        description: L.long || L.short || metaDesc,
         image: imgs,
-        creator: { '@type': 'Person', name: 'Mbarek Timari' },
+        artform: 'Painting',
+        surface: 'Canvas',
+        sku: p.sku || p.id,
+        creator: { '@id': 'https://timarts.com/#artist', '@type': 'Person', name: 'Mbarek Timari' },
+        artist: { '@id': 'https://timarts.com/#artist', '@type': 'Person', name: 'Mbarek Timari' },
+        brand: { '@id': 'https://timarts.com/#organization', '@type': 'Brand', name: 'timarts' },
         offers: {
           '@type': 'Offer',
           priceCurrency: 'MAD',
-          price: Number(p.basePrice || 0),
+          price: priceNum,
+          itemCondition: 'https://schema.org/NewCondition',
           availability: schemaAvailability,
-          url: location.href
+          url: canonicalProductUrl,
+          seller: { '@id': 'https://timarts.com/#organization', '@type': 'Organization', name: 'timarts' },
+          acceptedPaymentMethod: 'http://purl.org/goodrelations/v1#Cash',
+          shippingDetails: {
+            '@type': 'OfferShippingDetails',
+            shippingRate: {
+              '@type': 'MonetaryAmount',
+              value: shippingCost,
+              currency: 'MAD'
+            },
+            shippingDestination: {
+              '@type': 'DefinedRegion',
+              addressCountry: 'MA'
+            }
+          }
         }
       };
-      if (tech) ld.artMedium = tech;
-      if (p.widthCm) ld.width = { '@type': 'QuantitativeValue', value: p.widthCm, unitCode: 'CMT' };
-      if (p.heightCm) ld.height = { '@type': 'QuantitativeValue', value: p.heightCm, unitCode: 'CMT' };
-      if (p.year) ld.dateCreated = String(p.year);
+      if (tech) artworkNode.artMedium = tech;
+      if (p.widthCm) artworkNode.width = { '@type': 'QuantitativeValue', value: p.widthCm, unitCode: 'CMT' };
+      if (p.heightCm) artworkNode.height = { '@type': 'QuantitativeValue', value: p.heightCm, unitCode: 'CMT' };
+      if (p.year) artworkNode.dateCreated = String(p.year);
+
+      const ld = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          artworkNode,
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: T.home, item: `https://timarts.com${lang === 'fr' ? '/' : `/${lang}/`}` },
+              { '@type': 'ListItem', position: 2, name: T.shop, item: `https://timarts.com${lang === 'fr' ? '/boutique.html' : lang === 'ar' ? '/ar/boutique.html' : '/en/shop.html'}` },
+              { '@type': 'ListItem', position: 3, name: L.name || 'Artwork', item: canonicalProductUrl }
+            ]
+          }
+        ]
+      };
       const s = document.createElement('script');
       s.type = 'application/ld+json';
       s.dataset.artworkLd = '1';
