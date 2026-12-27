@@ -8,9 +8,12 @@
   };
 
   function imgUrl(v) {
-    if (!v) return '';
-    if (/^(?:https?:)?\/\//i.test(v) || v.startsWith('data:')) return v;
-    return window.sitePath ? window.sitePath(v) : v;
+    const s = String(v || '').trim();
+    if (!s) return '';
+    if (/^(?:javascript|vbscript|file):/i.test(s)) return '';
+    if (/^https?:\/\//i.test(s) || /^data:image\/(?:png|jpeg|webp|avif|gif|svg\+xml)[;,]/i.test(s)) return s;
+    if (/^data:/i.test(s)) return '';
+    return window.sitePath ? window.sitePath(s) : s;
   }
 
   function normalizeTechniqueKey(raw) {

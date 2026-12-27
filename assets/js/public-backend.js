@@ -13,7 +13,7 @@ async function request(path,{method='GET',body,keepalive=false,prefer}={}){
 }
 const rpc=(name,body={},opts={})=>request('/rest/v1/rpc/'+name,{method:'POST',body,...opts});
 const rest=(path,opts={})=>request('/rest/v1/'+path,opts);
-function relUrl(u){if(!u)return '';if(/^(?:https?:)?\/\//i.test(u)||u.startsWith('data:'))return u;return window.sitePath?sitePath(u):u}
+function relUrl(u){const s=String(u||'').trim();if(!s||/^(?:javascript|vbscript|file):/i.test(s))return '';if(/^https?:\/\//i.test(s)||/^data:image\/(?:png|jpeg|webp|avif|gif|svg\+xml)[;,]/i.test(s))return s;if(/^data:/i.test(s))return '';return window.sitePath?sitePath(s):s}
 async function fetchProducts(){const {data}=await rest('products?select=*,product_images(*)&status=eq.active&order=featured.desc,created_at.desc');return (Array.isArray(data)?data:[]).map(row=>({...row,main_image_url:relUrl(row.main_image_url),product_images:(row.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>({...x,image_url:relUrl(x.image_url)}))}))}
 async function validateCoupon(code,items){const {data}=await rpc('validate_coupon',{p_code:String(code||'').trim(),p_items:items||[]});return data}
 async function submitOrder(payload){const {data}=await rpc('submit_order',payload);return data}

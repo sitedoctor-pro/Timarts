@@ -1,11 +1,13 @@
-// Resolve project-root paths on normal hosting AND when opening HTML files directly.
+// Resolve project-root paths safely (blocks javascript:/vbscript:/data:text/html URLs).
 window.sitePath = function(path) {
   const root = document.documentElement.dataset.root || './';
-  if (!path) return root;
-  if (/^(?:[a-z]+:)?\/\//i.test(path) || path.startsWith('mailto:') || path.startsWith('tel:') || path.startsWith('#')) return path;
-  if (path === '/') return root + 'index.html';
-  if (path.startsWith('/')) return root + path.slice(1);
-  return path;
+  const s = String(path || '').trim();
+  if (!s) return root;
+  if (/^(?:javascript|vbscript|file):/i.test(s)) return root;
+  if (/^https?:\/\//i.test(s) || s.startsWith('mailto:') || s.startsWith('tel:') || s.startsWith('#')) return s;
+  if (s === '/') return root + 'index.html';
+  if (s.startsWith('/')) return root + s.slice(1);
+  return s;
 };
 
 window.SITE_CONFIG = {
