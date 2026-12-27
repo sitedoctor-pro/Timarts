@@ -1,1 +1,164 @@
-body{font-family:"Noto Sans Arabic",Tahoma,sans-serif;font-size:clamp(1.02rem,.98rem + .2vw,1.12rem);line-height:1.85}h1,h2,h3{font-family:"Noto Kufi Arabic","Noto Sans Arabic",sans-serif;letter-spacing:0;line-height:1.45}.arrow svg,.text-link svg{transform:scaleX(-1)}.menu-drawer{transform:translateX(105%)}.cart-drawer{transform:translateX(-105%)}.drawer.open{transform:none}.hero-caption{right:auto;left:1rem}.wa{right:auto;left:20px}.toast-region{right:auto;left:1rem}.final-overlay{background:linear-gradient(270deg,rgba(21,17,14,.74),rgba(21,17,14,.12))}.price strong,[data-money]{direction:ltr;unicode-bidi:isolate;display:inline-block}.qty{direction:ltr}@media(max-width:560px){.wa{left:16px;right:auto}}
+/* RTL Arabic typography: Noto Sans Arabic (400/500/600 body & UI) + IBM Plex Sans Arabic (700 large headings only) */
+html[dir="rtl"],
+html[lang="ar"] {
+  letter-spacing: 0;
+}
+
+body {
+  font-family: 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.8;
+  color: var(--color-primary);
+  letter-spacing: 0;
+  font-style: normal;
+}
+
+/* IBM Plex Sans Arabic 700 strictly for large headings */
+h1, h2 {
+  font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+  font-style: normal;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+/* Noto Sans Arabic 600 for smaller headings and UI controls */
+h3, h4, h5, h6 {
+  font-family: 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+  font-style: normal;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+button,
+.btn,
+label,
+strong,
+.nav a {
+  font-family: 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+  font-weight: 600;
+}
+
+/* Secondary Arabic text: minimum 15px, crisp #4A4F63 (never light grey, never opacity) */
+.crumbs,
+.artwork-specs,
+.field-hint,
+.sold-label,
+.exhibition-date,
+.exhibitions-timeline p,
+.cart-item-meta,
+.summary-item-row small,
+.trust-label,
+.artwork-facts dt,
+.artwork-facts dd,
+.artwork-sold-box p:not(.sold-badge-inline),
+.trust-list,
+small {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #4A4F63;
+}
+
+/* Hard 14px minimum across every Arabic UI element */
+.badge,
+.language-option,
+.lang.language-switcher .language-option,
+.btn-sm,
+.field-error,
+.cart-sold-warning,
+.zoom-trigger,
+.cod-pill,
+.footer-bottom,
+.footer a,
+.footer p,
+.footer h3,
+.artist-fact-block h3 {
+  font-size: max(14px, 0.875rem);
+}
+
+.footer a,
+.footer p,
+.footer-bottom,
+.footer h3 {
+  font-size: 15px;
+  color: #E5E0D8;
+}
+
+/* Inputs at least 16px on mobile & desktop */
+input,
+select,
+textarea {
+  font-family: 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+  font-size: max(1rem, 16px);
+  line-height: 1.6;
+}
+
+/* Never apply letter-spacing, italic, uppercase, or text opacity on Arabic */
+html[lang="ar"] *,
+html[dir="rtl"] * {
+  letter-spacing: 0 !important;
+  font-style: normal !important;
+  text-transform: none !important;
+}
+
+.arrow svg,
+.text-link svg,
+.icon-directional {
+  transform: scaleX(-1);
+}
+
+.menu-drawer {
+  transform: translateX(105%);
+}
+
+.cart-drawer {
+  transform: translateX(-105%);
+}
+
+.drawer.open {
+  transform: none;
+}
+
+.hero-caption {
+  right: auto;
+  left: var(--space-2);
+}
+
+.wa {
+  right: auto;
+  left: 20px;
+}
+
+.toast-region {
+  right: auto;
+  left: var(--space-2);
+}
+
+/* Phone numbers and prices stay LTR inside RTL text */
+bdi[dir="ltr"],
+.price strong,
+.price-old,
+.price-new,
+[data-money],
+[data-config-phone] {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+.qty {
+  direction: ltr;
+}
+
+@media (max-width: 560px) {
+  .wa {
+    left: 16px;
+    right: auto;
+  }
+}

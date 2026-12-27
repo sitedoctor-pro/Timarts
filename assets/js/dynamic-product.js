@@ -1,12 +1,669 @@
-(()=>{
-'use strict';
-const host=document.querySelector('[data-dynamic-product]');if(!host)return;const lang=document.documentElement.lang||'fr';
-const T={fr:{home:'Accueil',shop:'Boutique',from:'À partir de',available:'Disponible à la commande',size:'Format',frame:'Cadre',add:'Ajouter au panier',buy:'Commander maintenant',question:'Question sur WhatsApp',cod:'Paiement à la livraison',delivery:'Livraison au Maroc',help:'Aide WhatsApp',description:'Description',dimensions:'Dimensions',care:'Entretien',careText:'Évitez l’humidité directe et l’exposition prolongée à un soleil intense.',notfound:'Œuvre introuvable',loading:'Chargement de l’œuvre…'},ar:{home:'الرئيسية',shop:'المتجر',from:'ابتداءً من',available:'متوفر للطلب',size:'المقاس',frame:'الإطار',add:'أضف إلى السلة',buy:'اطلب الآن',question:'سؤال عبر واتساب',cod:'الدفع عند الاستلام',delivery:'التوصيل داخل المغرب',help:'المساعدة عبر واتساب',description:'الوصف',dimensions:'المقاسات',care:'العناية',careText:'تجنب الرطوبة المباشرة والتعرض الطويل لأشعة الشمس القوية.',notfound:'اللوحة غير موجودة',loading:'جارٍ تحميل اللوحة…'},en:{home:'Home',shop:'Shop',from:'From',available:'Available to order',size:'Size',frame:'Frame',add:'Add to cart',buy:'Order now',question:'Ask on WhatsApp',cod:'Cash on delivery',delivery:'Delivery across Morocco',help:'WhatsApp support',description:'Description',dimensions:'Dimensions',care:'Care',careText:'Avoid direct moisture and prolonged exposure to intense sunlight.',notfound:'Artwork not found',loading:'Loading artwork…'}}[lang];
-host.innerHTML=`<div class="dynamic-product-state">${T.loading}</div>`;
-const key=new URLSearchParams(location.search).get('id')||'';
-function esc(s=''){return UI?.esc?UI.esc(s):String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function money(n){return UI?.money?UI.money(n):`${Math.round(Number(n)||0)} MAD`}
-function render(){const p=getProduct?.(key);if(!p){host.innerHTML=`<div class="dynamic-product-state"><h1>${T.notfound}</h1></div>`;return}const L=p.locale[lang],imgs=(p.images||[]).filter(Boolean),sizes=p.sizes||[],frames=p.frames||[];document.title=`${L.name} — MB.ART`;host.innerHTML=`<nav aria-label="Breadcrumb" class="crumbs"><a href="${sitePath(lang==='fr'?'/index.html':lang==='ar'?'/ar/index.html':'/en/index.html')}">${T.home}</a><span aria-hidden="true">/</span><a href="${sitePath(lang==='fr'?'/boutique.html':lang==='ar'?'/ar/boutique.html':'/en/shop.html')}">${T.shop}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(L.name)}</span></nav><div class="product-layout"><div><div class="main-image"><img data-main-image fetchpriority="high" width="720" height="900" src="${esc(imgs[0]||sitePath('/assets/img/brand/og-default.webp'))}" alt="${esc(L.name)}"></div><div class="thumbs">${imgs.map((im,i)=>`<button type="button" class="${i===0?'active':''}" data-thumb aria-label="${esc(L.name)}"><img src="${esc(im)}" width="120" height="150" alt=""></button>`).join('')}</div></div><div class="product-info"><p class="eyebrow">${esc(L.category||'')}</p><h1>${esc(L.name)}</h1><p class="lead">${esc(L.short||'')}</p><div class="price"><span>${T.from}</span>${p.compareAt>p.basePrice?`<span class="price-inline price-stack"><span class="price-old">${money(p.compareAt)}</span><strong class="price-new" data-live-price>${money(p.basePrice)}</strong></span>`:`<strong data-live-price>${money(p.basePrice)}</strong>`}</div><p class="stock">${T.available}${p.sku?` · ${esc(p.sku)}`:''}</p><div class="variant"><strong>${T.size}</strong><div class="variant-grid">${sizes.map((s,i)=>`<button class="variant-btn ${i===0?'selected':''}" data-size="${esc(s.id)}" type="button">${esc(s.label)}<small>${s.delta?`+${money(s.delta)}`:money(p.basePrice)}</small></button>`).join('')}</div></div><div class="variant"><strong>${T.frame}</strong><div class="variant-grid">${frames.map((f,i)=>`<button class="variant-btn ${i===0?'selected':''}" data-frame="${esc(f.id)}" type="button">${esc(f.label?.[lang]||f.label||f.id)}<small>${f.delta?`+${money(f.delta)}`:'0 MAD'}</small></button>`).join('')}</div></div><div class="buy-row"><div class="qty"><button aria-label="Decrease" data-qty-minus type="button">−</button><input aria-label="Quantity" data-qty-value readonly value="1"><button aria-label="Increase" data-qty-plus type="button">+</button></div><button class="btn btn-primary" data-product-add type="button">${T.add}</button></div><div class="actions"><button class="btn btn-secondary" data-buy-now type="button">${T.buy}</button><button aria-label="Wishlist" class="heart" data-product-wish type="button">♡</button><a class="text-link" href="https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent('MB.ART — '+L.name)}" target="_blank" rel="noopener noreferrer">${T.question}</a></div><ul class="trust-list"><li>✓ ${T.cod}</li><li>✓ ${T.delivery}</li><li>✓ ${T.help}</li></ul><div class="accordions"><details open><summary>${T.description}</summary><p>${esc(L.long||L.short||'')}</p></details><details><summary>${T.dimensions}</summary><p>${sizes.map(s=>esc(s.label)).join(' · ')}</p></details><details><summary>${T.care}</summary><p>${T.careText}</p></details></div></div></div>`;
- let size=sizes[0]?.id||'30x40',frame=frames[0]?.id||'none',qty=1,imgIndex=0;const main=host.querySelector('[data-main-image]'),thumbs=[...host.querySelectorAll('[data-thumb]')];const setImg=i=>{if(!imgs.length)return;imgIndex=(i+imgs.length)%imgs.length;main.src=imgs[imgIndex];thumbs.forEach((b,j)=>b.classList.toggle('active',j===imgIndex))};thumbs.forEach((b,i)=>b.addEventListener('click',()=>setImg(i)));const price=()=>Number(p.basePrice)+(sizes.find(x=>x.id===size)?.delta||0)+(frames.find(x=>x.id===frame)?.delta||0);const sync=()=>{host.querySelector('[data-live-price]').textContent=money(price());host.querySelector('[data-qty-value]').value=qty};host.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{size=b.dataset.size;host.querySelectorAll('[data-size]').forEach(x=>x.classList.toggle('selected',x===b));sync()}));host.querySelectorAll('[data-frame]').forEach(b=>b.addEventListener('click',()=>{frame=b.dataset.frame;host.querySelectorAll('[data-frame]').forEach(x=>x.classList.toggle('selected',x===b));sync()}));host.querySelector('[data-qty-minus]')?.addEventListener('click',()=>{qty=Math.max(1,qty-1);sync()});host.querySelector('[data-qty-plus]')?.addEventListener('click',()=>{qty=Math.min(9,qty+1);sync()});const add=()=>{Cart.add({productId:p.id,size,frame,qty});UI.toast(UI.T.added)};host.querySelector('[data-product-add]')?.addEventListener('click',add);host.querySelector('[data-buy-now]')?.addEventListener('click',()=>{add();location.href=sitePath(lang==='fr'?'/checkout.html':lang==='ar'?'/ar/checkout.html':'/en/checkout.html')});const wish=host.querySelector('[data-product-wish]');if(wish){const ws=()=>wish.classList.toggle('active',Wishlist.has(p.id));ws();wish.addEventListener('click',()=>{Wishlist.toggle(p.id);ws()})}sync();window.trackEvent?.('view_item',{product_id:p.id,value:p.basePrice,currency:'MAD'})}
-if(getProduct?.(key))render();else document.addEventListener('products:loaded',render,{once:true});setTimeout(()=>{if(host.querySelector('.dynamic-product-state'))render()},1800);
+(() => {
+  'use strict';
+
+  const host = document.querySelector('[data-dynamic-product]');
+  if (!host) return;
+
+  const lang = document.documentElement.lang || 'fr';
+  const T = {
+    fr: {
+      home: 'Accueil',
+      shop: 'Œuvres',
+      available: 'Œuvre originale disponible · Pièce unique',
+      reserved: 'Réservée',
+      reservedNote: 'Cette toile unique est actuellement réservée suite à une commande en cours. Écrivez-nous sur WhatsApp pour être prévenu si elle redevient disponible ou découvrir d’autres toiles.',
+      sold: 'Vendue',
+      soldNote: 'Cette toile unique a déjà trouvé preneur. Vous pouvez écrire à l’atelier pour demander une œuvre disponible dans le même esprit.',
+      unavailable: 'Indisponible',
+      unavailableNote: 'Cette toile n’est pas disponible à la commande pour le moment. Contactez l’atelier sur WhatsApp pour plus d’informations.',
+      buy: 'Commander maintenant',
+      add: 'Ajouter au panier',
+      inCart: 'Dans le panier',
+      viewCart: 'Voir le panier',
+      enquireSold: 'Écrire sur WhatsApp à propos de cette œuvre',
+      enquireReserved: 'Demander sur WhatsApp',
+      question: 'Poser une question sur WhatsApp',
+      cod: 'Paiement uniquement à la livraison',
+      delivery: 'Livraison partout au Maroc (35 MAD, offerte dès 799 MAD)',
+      unique: 'Peinture originale sur toile, exemplaire unique',
+      dimensions: 'Dimensions',
+      technique: 'Technique',
+      year: 'Année',
+      edition: 'Exemplaire',
+      editionValue: 'Pièce unique (1/1)',
+      description: 'À propos de l’œuvre',
+      care: 'Conservation',
+      careText: 'Évitez l’humidité directe et l’exposition prolongée en plein soleil. Dépoussiérez délicatement à sec.',
+      zoom: 'Agrandir la toile',
+      zoomIn: 'Zoomer',
+      zoomOut: 'Dézoomer',
+      zoomReset: 'Réinitialiser le zoom',
+      prev: 'Image précédente',
+      next: 'Image suivante',
+      close: 'Fermer',
+      wishAdd: 'Ajouter aux favoris',
+      wishRemove: 'Retirer des favoris',
+      notFoundTitle: 'Œuvre introuvable',
+      notFoundText: 'Cette peinture n’est plus publiée ou son lien est incorrect.',
+      backShop: 'Voir toutes les œuvres',
+      errorTitle: 'Impossible de charger cette œuvre',
+      errorText: 'Vérifiez votre connexion et réessayez.',
+      retry: 'Réessayer',
+      waAvailable: (name) => `Bonjour Mbarek Timari, j’ai une question au sujet de la toile « ${name} » sur timarts.com.`,
+      waReserved: (name) => `Bonjour Mbarek Timari, j’ai vu que la toile « ${name} » est réservée sur timarts.com. Pouvez-vous m’informer si elle redevient disponible ou me proposer une œuvre proche ?`,
+      waSold: (name) => `Bonjour Mbarek Timari, la toile « ${name} » est indiquée vendue sur timarts.com. Avez-vous une œuvre disponible dans le même esprit ?`,
+      waUnavailable: (name) => `Bonjour Mbarek Timari, la toile « ${name} » est indisponible sur timarts.com. Est-elle encore à l’atelier ?`
+    },
+    ar: {
+      home: 'الرئيسية',
+      shop: 'الأعمال',
+      available: 'لوحة أصلية متوفرة · قطعة وحيدة',
+      reserved: 'محجوزة',
+      reservedNote: 'هذه اللوحة الوحيدة محجوزة حالياً لطلب قيد المعالجة. يمكنك مراسلتنا عبر واتساب للاستفسار أو لمعرفة الأعمال المتوفرة حالياً.',
+      sold: 'مباعة',
+      soldNote: 'تم اقتناء هذه اللوحة الوحيدة. يمكنك التواصل مع المرسم عبر واتساب للاستفسار عن أعمال متاحة حالياً.',
+      unavailable: 'غير متوفرة',
+      unavailableNote: 'هذه اللوحة غير متوفرة للطلب حالياً. يمكنك التواصل مع المرسم عبر واتساب لمزيد من المعلومات.',
+      buy: 'اطلب الآن',
+      add: 'أضف إلى السلة',
+      inCart: 'في السلة',
+      viewCart: 'عرض السلة',
+      enquireSold: 'استفسر عبر واتساب حول هذا العمل',
+      enquireReserved: 'تواصل عبر واتساب',
+      question: 'اسأل عن اللوحة عبر واتساب',
+      cod: 'الدفع عند الاستلام فقط',
+      delivery: 'التوصيل داخل المغرب (35 درهماً، مجاني ابتداءً من 799 درهماً)',
+      unique: 'لوحة أصلية على القماش، نسخة واحدة فقط',
+      dimensions: 'المقاسات',
+      technique: 'التقنية',
+      year: 'السنة',
+      edition: 'النسخة',
+      editionValue: 'قطعة وحيدة (1/1)',
+      description: 'حول العمل الفني',
+      care: 'العناية باللوحة',
+      careText: 'تجنب الرطوبة المباشرة والتعرض الطويل لأشعة الشمس القوية، ونظف الغبار برفق بقطعة جافة.',
+      zoom: 'تكبير اللوحة',
+      zoomIn: 'تكبير',
+      zoomOut: 'تصغير',
+      zoomReset: 'إعادة الحجم الطبيعي',
+      prev: 'الصورة السابقة',
+      next: 'الصورة التالية',
+      close: 'إغلاق',
+      wishAdd: 'إضافة إلى المفضلة',
+      wishRemove: 'إزالة من المفضلة',
+      notFoundTitle: 'العمل الفني غير موجود',
+      notFoundText: 'هذه اللوحة غير منشورة حالياً أو أن الرابط غير صحيح.',
+      backShop: 'تصفح جميع الأعمال',
+      errorTitle: 'تعذر تحميل العمل الفني',
+      errorText: 'تحقق من الاتصال بالإنترنت ثم أعد المحاولة.',
+      retry: 'إعادة المحاولة',
+      waAvailable: (name) => `مرحباً، لدي سؤال حول اللوحة «${name}» على موقع timarts.com.`,
+      waReserved: (name) => `مرحباً، لاحظت أن اللوحة «${name}» محجوزة حالياً على timarts.com. هل يمكن إخباري في حال أصبحت متاحة أو اقتراح أعمال قريبة منها؟`,
+      waSold: (name) => `مرحباً، لاحظت أن اللوحة «${name}» مباعة على timarts.com، هل تتوفر أعمال مشابهة متاحة حالياً؟`,
+      waUnavailable: (name) => `مرحباً، لاحظت أن اللوحة «${name}» غير متوفرة حالياً على timarts.com، هل توجد تفاصيل حولها؟`
+    },
+    en: {
+      home: 'Home',
+      shop: 'Works',
+      available: 'Available original painting · Unique work',
+      reserved: 'Reserved',
+      reservedNote: 'This one-of-a-kind painting is currently reserved for an active order. Message the studio on WhatsApp if you would like to hear about similar works or be notified if it becomes available.',
+      sold: 'Sold',
+      soldNote: 'This one-of-a-kind painting has already been acquired. Message the studio on WhatsApp to ask about available works.',
+      unavailable: 'Unavailable',
+      unavailableNote: 'This painting is currently unavailable to order. Message the studio on WhatsApp for more information.',
+      buy: 'Order now',
+      add: 'Add to cart',
+      inCart: 'In cart',
+      viewCart: 'View cart',
+      enquireSold: 'Enquire on WhatsApp',
+      enquireReserved: 'Enquire on WhatsApp',
+      question: 'Ask on WhatsApp',
+      cod: 'Cash on delivery only',
+      delivery: 'Delivery across Morocco (35 MAD, free from 799 MAD)',
+      unique: 'Original painting on canvas, single piece',
+      dimensions: 'Dimensions',
+      technique: 'Technique',
+      year: 'Year',
+      edition: 'Edition',
+      editionValue: 'Unique original (1/1)',
+      description: 'About this work',
+      care: 'Care',
+      careText: 'Avoid direct moisture and prolonged harsh sunlight. Dust gently with a dry soft cloth.',
+      zoom: 'Zoom painting',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      zoomReset: 'Reset zoom',
+      prev: 'Previous image',
+      next: 'Next image',
+      close: 'Close',
+      wishAdd: 'Add to favourites',
+      wishRemove: 'Remove from favourites',
+      notFoundTitle: 'Artwork not found',
+      notFoundText: 'This painting is no longer published or the link is incorrect.',
+      backShop: 'Browse all works',
+      errorTitle: 'Could not load this artwork',
+      errorText: 'Check your connection and try again.',
+      retry: 'Try again',
+      waAvailable: (name) => `Hello Mbarek Timari, I have a question about the painting "${name}" on timarts.com.`,
+      waReserved: (name) => `Hello Mbarek Timari, I saw "${name}" is currently reserved on timarts.com. Could you let me know if it becomes available or share similar works?`,
+      waSold: (name) => `Hello Mbarek Timari, "${name}" is marked as sold on timarts.com. Do you have a similar work available?`,
+      waUnavailable: (name) => `Hello Mbarek Timari, "${name}" is currently listed as unavailable on timarts.com. Is it still at the studio?`
+    }
+  }[lang];
+
+  const key = new URLSearchParams(location.search).get('id') || '';
+  const esc = (s = '') =>
+    window.UI?.esc
+      ? window.UI.esc(s)
+      : String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n) => (window.UI?.moneyHtml ? window.UI.moneyHtml(n) : `<bdi dir="ltr">${Math.round(Number(n) || 0)} MAD</bdi>`);
+
+  const homeHref = window.sitePath(lang === 'fr' ? '/index.html' : lang === 'ar' ? '/ar/index.html' : '/en/index.html');
+  const shopHref = window.sitePath(lang === 'fr' ? '/boutique.html' : lang === 'ar' ? '/ar/boutique.html' : '/en/shop.html');
+  const checkoutHref = window.sitePath(lang === 'fr' ? '/checkout.html' : lang === 'ar' ? '/ar/checkout.html' : '/en/checkout.html');
+
+  function renderSkeleton() {
+    host.innerHTML = `
+      <div class="product-skeleton" aria-busy="true" aria-label="Loading">
+        <div class="sk-line sk-crumb"></div>
+        <div class="product-layout">
+          <div class="sk-box sk-media"></div>
+          <div class="sk-col">
+            <div class="sk-line sk-eyebrow"></div>
+            <div class="sk-line sk-title"></div>
+            <div class="sk-line sk-lead"></div>
+            <div class="sk-line sk-price"></div>
+            <div class="sk-box sk-facts"></div>
+            <div class="sk-box sk-btn"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function createLightbox(imgs, title, startIndex) {
+    let idx = startIndex;
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let panStartX = 0;
+    let panStartY = 0;
+    let panOriginX = 0;
+    let panOriginY = 0;
+    let dragging = false;
+
+    const dlg = document.createElement('dialog');
+    dlg.className = 'lightbox-dialog';
+    dlg.setAttribute('aria-label', title);
+    dlg.innerHTML = `
+      <div class="lightbox-shell">
+        <div class="lightbox-bar">
+          <span class="lightbox-counter" data-lb-counter></span>
+          <div class="lightbox-controls">
+            <button type="button" class="icon-btn lightbox-btn" data-lb-out aria-label="${esc(T.zoomOut)}">
+              <i data-lucide="zoom-out" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-btn lightbox-btn" data-lb-reset aria-label="${esc(T.zoomReset)}">
+              <i data-lucide="maximize-2" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-btn lightbox-btn" data-lb-in aria-label="${esc(T.zoomIn)}">
+              <i data-lucide="zoom-in" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-btn lightbox-btn" data-lb-close aria-label="${esc(T.close)}">
+              <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+        <div class="lightbox-stage" data-lb-stage>
+          ${imgs.length > 1 ? `<button type="button" class="icon-btn lightbox-nav lightbox-prev" data-lb-prev aria-label="${esc(T.prev)}"><i data-lucide="chevron-left" class="icon-directional" aria-hidden="true"></i></button>` : ''}
+          <img class="lightbox-img" data-lb-img alt="${esc(title)}" draggable="false">
+          ${imgs.length > 1 ? `<button type="button" class="icon-btn lightbox-nav lightbox-next" data-lb-next aria-label="${esc(T.next)}"><i data-lucide="chevron-right" class="icon-directional" aria-hidden="true"></i></button>` : ''}
+        </div>
+      </div>
+    `;
+    document.body.append(dlg);
+    window.UI?.refreshIcons?.();
+
+    const imgEl = dlg.querySelector('[data-lb-img]');
+    const stageEl = dlg.querySelector('[data-lb-stage]');
+    const counterEl = dlg.querySelector('[data-lb-counter]');
+
+    function applyTransform() {
+      if (scale <= 1) {
+        scale = 1;
+        tx = 0;
+        ty = 0;
+      }
+      imgEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+      stageEl.classList.toggle('is-zoomed', scale > 1);
+    }
+
+    function show(i) {
+      idx = (i + imgs.length) % imgs.length;
+      imgEl.src = imgs[idx];
+      scale = 1;
+      tx = 0;
+      ty = 0;
+      applyTransform();
+      if (counterEl) counterEl.textContent = imgs.length > 1 ? `${idx + 1} / ${imgs.length}` : title;
+    }
+
+    function setZoom(nextScale) {
+      scale = Math.max(1, Math.min(3.5, nextScale));
+      applyTransform();
+    }
+
+    function close() {
+      if (window.MicroUI?.closeDialog) window.MicroUI.closeDialog(dlg, { remove: true });
+      else {
+        if (dlg.open && dlg.close) dlg.close();
+        dlg.remove();
+      }
+    }
+
+    dlg.querySelector('[data-lb-close]')?.addEventListener('click', close);
+    dlg.querySelector('[data-lb-in]')?.addEventListener('click', () => setZoom(scale + 0.5));
+    dlg.querySelector('[data-lb-out]')?.addEventListener('click', () => setZoom(scale - 0.5));
+    dlg.querySelector('[data-lb-reset]')?.addEventListener('click', () => setZoom(1));
+    dlg.querySelector('[data-lb-prev]')?.addEventListener('click', () => show(idx - 1));
+    dlg.querySelector('[data-lb-next]')?.addEventListener('click', () => show(idx + 1));
+
+    imgEl.addEventListener('dblclick', () => setZoom(scale > 1 ? 1 : 2));
+
+    // Mouse pan when zoomed
+    imgEl.addEventListener('mousedown', (e) => {
+      if (scale <= 1) return;
+      dragging = true;
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      panOriginX = tx;
+      panOriginY = ty;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      tx = panOriginX + (e.clientX - panStartX);
+      ty = panOriginY + (e.clientY - panStartY);
+      applyTransform();
+    });
+    window.addEventListener('mouseup', () => {
+      dragging = false;
+    });
+
+    // Touch pinch-to-zoom and pan
+    stageEl.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 2) {
+          pinchStartDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchStartScale = scale;
+        } else if (e.touches.length === 1 && scale > 1) {
+          panStartX = e.touches[0].clientX;
+          panStartY = e.touches[0].clientY;
+          panOriginX = tx;
+          panOriginY = ty;
+        }
+      },
+      { passive: true }
+    );
+
+    stageEl.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          setZoom(pinchStartScale * (dist / pinchStartDist));
+        } else if (e.touches.length === 1 && scale > 1) {
+          e.preventDefault();
+          tx = panOriginX + (e.touches[0].clientX - panStartX);
+          ty = panOriginY + (e.touches[0].clientY - panStartY);
+          applyTransform();
+        }
+      },
+      { passive: false }
+    );
+
+    stageEl.addEventListener(
+      'touchend',
+      () => {
+        pinchStartDist = 0;
+      },
+      { passive: true }
+    );
+
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight' && imgs.length > 1) show(idx + 1);
+      if (e.key === 'ArrowLeft' && imgs.length > 1) show(idx - 1);
+      if (e.key === '+' || e.key === '=') setZoom(scale + 0.5);
+      if (e.key === '-') setZoom(scale - 0.5);
+    });
+
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) close();
+    });
+
+    dlg.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
+    });
+
+    show(startIndex);
+    if (window.MicroUI?.openDialog) window.MicroUI.openDialog(dlg, document.activeElement);
+    else if (dlg.showModal) dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
+
+  function render() {
+    if (!window.PRODUCTS_READY) {
+      renderSkeleton();
+      return;
+    }
+
+    if (window.PRODUCTS_ERROR) {
+      host.innerHTML = `
+        <div class="empty-state product-empty">
+          <h1>${esc(T.errorTitle)}</h1>
+          <p>${esc(T.errorText)}</p>
+          <div class="empty-state-actions">
+            <button type="button" class="btn btn-primary" data-retry-products>${esc(T.retry)}</button>
+            <a class="btn btn-secondary" href="${esc(shopHref)}">${esc(T.backShop)}</a>
+          </div>
+        </div>
+      `;
+      host.querySelector('[data-retry-products]')?.addEventListener('click', () => {
+        renderSkeleton();
+        window.reloadProducts?.();
+      });
+      return;
+    }
+
+    const p = window.getProduct?.(key);
+    if (!p) {
+      host.innerHTML = `
+        <div class="empty-state product-empty">
+          <h1>${esc(T.notFoundTitle)}</h1>
+          <p>${esc(T.notFoundText)}</p>
+          <div class="empty-state-actions">
+            <a class="btn btn-primary" href="${esc(shopHref)}">${esc(T.backShop)}</a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const L = p.locale?.[lang] || p.locale?.fr || {};
+    const imgs = (p.images || []).filter(Boolean);
+    const mainImg = imgs[0] || window.UI?.NEUTRAL_IMG || '';
+    const dim = window.formatArtworkDimensions ? window.formatArtworkDimensions(p, lang) : '';
+    const tech = window.formatArtworkTechnique ? window.formatArtworkTechnique(p, lang) : '';
+
+    document.title = `${L.name || 'Artwork'} · timarts`;
+
+    const avail = window.artworkAvailability ? window.artworkAvailability(p) : (p.stock ? 'available' : 'unavailable');
+    const schemaAvailability =
+      avail === 'available'
+        ? 'https://schema.org/InStock'
+        : avail === 'sold'
+        ? 'https://schema.org/SoldOut'
+        : 'https://schema.org/OutOfStock';
+
+    // Inject structured data (VisualArtwork + Product Offer) for search engines
+    try {
+      document.querySelector('script[data-artwork-ld]')?.remove();
+      const ld = {
+        '@context': 'https://schema.org',
+        '@type': ['VisualArtwork', 'Product'],
+        name: L.name || 'Artwork',
+        description: L.short || L.long || '',
+        image: imgs,
+        creator: { '@type': 'Person', name: 'Mbarek Timari' },
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'MAD',
+          price: Number(p.basePrice || 0),
+          availability: schemaAvailability,
+          url: location.href
+        }
+      };
+      if (tech) ld.artMedium = tech;
+      if (p.widthCm) ld.width = { '@type': 'QuantitativeValue', value: p.widthCm, unitCode: 'CMT' };
+      if (p.heightCm) ld.height = { '@type': 'QuantitativeValue', value: p.heightCm, unitCode: 'CMT' };
+      if (p.year) ld.dateCreated = String(p.year);
+      const s = document.createElement('script');
+      s.type = 'application/ld+json';
+      s.dataset.artworkLd = '1';
+      s.textContent = JSON.stringify(ld);
+      document.head.append(s);
+    } catch {}
+
+    const facts = [];
+    if (dim) facts.push({ label: T.dimensions, value: dim });
+    if (tech) facts.push({ label: T.technique, value: tech });
+    if (p.year) facts.push({ label: T.year, value: String(p.year) });
+    facts.push({ label: T.edition, value: T.editionValue });
+
+    const priceHtml =
+      p.compareAt > p.basePrice
+        ? `<span class="price-inline"><span class="price-old">${money(p.compareAt)}</span><strong class="price-new" data-money>${money(p.basePrice)}</strong></span>`
+        : `<strong data-money>${money(p.basePrice)}</strong>`;
+
+    const wished = !!window.Wishlist?.has?.(p.id);
+    const alreadyInCart = !!window.Cart?.has?.(p.id);
+
+    const nonAvailBadge = avail === 'reserved' ? T.reserved : avail === 'sold' ? T.sold : T.unavailable;
+    const nonAvailNote = avail === 'reserved' ? T.reservedNote : avail === 'sold' ? T.soldNote : T.unavailableNote;
+    const nonAvailWaText =
+      avail === 'reserved'
+        ? T.waReserved(L.name || '')
+        : avail === 'sold'
+        ? T.waSold(L.name || '')
+        : T.waUnavailable(L.name || '');
+    const nonAvailCta = avail === 'reserved' ? T.enquireReserved : T.enquireSold;
+
+    const actionsHtml = avail === 'available'
+      ? `
+        <div class="artwork-cta-stack">
+          <button type="button" class="btn btn-primary full" data-buy-now>
+            <span>${esc(T.buy)}</span>
+            <i data-lucide="arrow-right" class="icon-directional" aria-hidden="true"></i>
+          </button>
+          <div class="artwork-cta-secondary">
+            <button type="button" class="btn btn-secondary" data-product-add>
+              <i data-lucide="${alreadyInCart ? 'check' : 'shopping-bag'}" aria-hidden="true"></i>
+              <span data-add-label>${esc(alreadyInCart ? T.inCart : T.add)}</span>
+            </button>
+            <button
+              type="button"
+              class="icon-btn artwork-wish-btn ${wished ? 'active' : ''}"
+              data-product-wish
+              aria-label="${esc(wished ? T.wishRemove : T.wishAdd)}"
+              aria-pressed="${wished ? 'true' : 'false'}"
+            >
+              <i data-lucide="heart" aria-hidden="true"></i>
+            </button>
+          </div>
+          <a
+            class="text-link artwork-wa-link"
+            href="https://wa.me/${window.SITE_CONFIG.whatsapp}?text=${encodeURIComponent(T.waAvailable(L.name || ''))}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i data-lucide="message-circle" aria-hidden="true"></i>
+            <span>${esc(T.question)}</span>
+          </a>
+        </div>
+      `
+      : `
+        <div class="artwork-sold-box is-${esc(avail)}">
+          <p class="sold-badge-inline"><i data-lucide="${avail === 'reserved' ? 'clock' : 'info'}" aria-hidden="true"></i> <strong>${esc(nonAvailBadge)}</strong></p>
+          <p>${esc(nonAvailNote)}</p>
+          <div class="artwork-cta-secondary">
+            <a
+              class="btn btn-primary"
+              href="https://wa.me/${window.SITE_CONFIG.whatsapp}?text=${encodeURIComponent(nonAvailWaText)}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <i data-lucide="message-circle" aria-hidden="true"></i>
+              <span>${esc(nonAvailCta)}</span>
+            </a>
+            <button
+              type="button"
+              class="icon-btn artwork-wish-btn ${wished ? 'active' : ''}"
+              data-product-wish
+              aria-label="${esc(wished ? T.wishRemove : T.wishAdd)}"
+              aria-pressed="${wished ? 'true' : 'false'}"
+            >
+              <i data-lucide="heart" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      `;
+
+    host.innerHTML = `
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <a href="${esc(homeHref)}">${esc(T.home)}</a>
+        <span aria-hidden="true">/</span>
+        <a href="${esc(shopHref)}">${esc(T.shop)}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">${esc(L.name || '')}</span>
+      </nav>
+
+      <div class="product-layout">
+        <div class="artwork-gallery">
+          <div class="main-image artwork-main-stage">
+            <img
+              data-main-image
+              fetchpriority="high"
+              width="720"
+              height="900"
+              src="${esc(mainImg)}"
+              alt="${esc(L.name || 'Mbarek Timari')}"
+              style="${window.artworkTransitionName?.(p) ? `view-transition-name: ${esc(window.artworkTransitionName(p))}` : ''}"
+            >
+            ${imgs.length ? `<button type="button" class="zoom-trigger" data-open-zoom aria-label="${esc(T.zoom)}"><i data-lucide="zoom-in" aria-hidden="true"></i><span>${esc(T.zoom)}</span></button>` : ''}
+          </div>
+          ${imgs.length > 1 ? `
+            <div class="thumbs" role="list">
+              ${imgs
+                .map(
+                  (im, i) =>
+                    `<button type="button" class="${i === 0 ? 'active' : ''}" data-thumb="${i}" aria-label="${esc(L.name || '')} (${i + 1}/${imgs.length})"><img src="${esc(im)}" width="96" height="96" alt="" loading="lazy"></button>`
+                )
+                .join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="product-info">
+          <h1>${esc(L.name || '')}</h1>
+          ${L.short ? `<p class="lead">${esc(L.short)}</p>` : ''}
+
+          <div class="price">${avail === 'available' ? priceHtml : ''}</div>
+
+          <p class="stock is-${esc(avail)}">
+            ${esc(avail === 'available' ? T.available : nonAvailBadge)}
+          </p>
+
+          <dl class="artwork-facts">
+            ${facts
+              .map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`)
+              .join('')}
+          </dl>
+
+          ${actionsHtml}
+
+          <ul class="trust-list">
+            <li><i data-lucide="banknote" aria-hidden="true"></i><span>${esc(T.cod)}</span></li>
+            <li><i data-lucide="truck" aria-hidden="true"></i><span>${esc(T.delivery)}</span></li>
+            <li><i data-lucide="palette" aria-hidden="true"></i><span>${esc(T.unique)}</span></li>
+          </ul>
+
+          <div class="accordions">
+            ${L.long || L.short ? `<details open><summary>${esc(T.description)}</summary><p>${esc(L.long || L.short)}</p></details>` : ''}
+            <details><summary>${esc(T.care)}</summary><p>${esc(T.careText)}</p></details>
+          </div>
+        </div>
+      </div>
+    `;
+
+    let imgIndex = 0;
+    const main = host.querySelector('[data-main-image]');
+    const thumbs = [...host.querySelectorAll('[data-thumb]')];
+
+    function setImg(i) {
+      if (!imgs.length || !main) return;
+      imgIndex = (i + imgs.length) % imgs.length;
+      main.src = imgs[imgIndex];
+      thumbs.forEach((b, j) => b.classList.toggle('active', j === imgIndex));
+    }
+
+    thumbs.forEach((b, i) => b.addEventListener('click', () => setImg(i)));
+
+    // Swipe on main image on mobile
+    let touchX = null;
+    main?.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) touchX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    main?.addEventListener('touchend', (e) => {
+      if (touchX == null || imgs.length < 2) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) setImg(imgIndex + (dx < 0 ? 1 : -1));
+      touchX = null;
+    }, { passive: true });
+
+    if (imgs.length) {
+      const openZoom = () => createLightbox(imgs, L.name || 'timarts', imgIndex);
+      host.querySelector('[data-open-zoom]')?.addEventListener('click', openZoom);
+      main?.addEventListener('click', openZoom);
+    }
+
+    const addBtn = host.querySelector('[data-product-add]');
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        window.Cart.add({ productId: p.id });
+        window.UI?.toast?.(window.UI.T.added);
+        if (window.MicroUI?.flashCheck) {
+          window.MicroUI.flashCheck(addBtn, T.inCart, { keep: true });
+        } else {
+          const label = addBtn.querySelector('[data-add-label]');
+          if (label) label.textContent = T.inCart;
+        }
+      });
+    }
+
+    host.querySelector('[data-buy-now]')?.addEventListener('click', () => {
+      window.Cart.add({ productId: p.id });
+      location.href = checkoutHref;
+    });
+
+    const wishBtn = host.querySelector('[data-product-wish]');
+    if (wishBtn) {
+      wishBtn.addEventListener('click', () => {
+        const active = window.Wishlist.toggle(p.id);
+        wishBtn.classList.toggle('active', active);
+        wishBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        wishBtn.setAttribute('aria-label', active ? T.wishRemove : T.wishAdd);
+        window.UI?.popEl?.(wishBtn);
+      });
+    }
+
+    window.UI?.refreshIcons?.();
+    window.trackEvent?.('view_item', { product_id: p.id, value: p.basePrice, currency: 'MAD' });
+  }
+
+  renderSkeleton();
+  document.addEventListener('products:loaded', render);
+  if (window.PRODUCTS_READY) render();
+  else window.PRODUCTS_PROMISE?.then(render);
 })();

@@ -1,7 +1,317 @@
-(()=>{const root=document.querySelector('[data-shop-grid]');if(!root)return;const lang=document.documentElement.lang||'fr';
- const C={fr:{label:'À partir de',empty:'Aucune œuvre publiée pour le moment.',hint:'Les nouveaux produits ajoutés depuis le tableau de bord apparaîtront ici automatiquement.'},ar:{label:'ابتداءً من',empty:'لا توجد لوحات منشورة حالياً.',hint:'المنتجات التي تضيفها من لوحة الإدارة ستظهر هنا تلقائياً.'},en:{label:'From',empty:'No artworks are published yet.',hint:'Products added from the admin dashboard will appear here automatically.'}}[lang];
- const sale=(p)=>p.compareAt&&p.compareAt>p.basePrice?`<span class="price-inline"><span class="price-old">${UI.money(p.compareAt)}</span><strong class="price-new">${UI.money(p.basePrice)}</strong></span>`:`<strong>${UI.money(p.basePrice)}</strong>`;
- const card=p=>{const l=p.locale[lang]||p.locale.fr;const url=window.productUrl?productUrl(p,lang):'#';const img=p.images?.[0]||sitePath('/assets/img/brand/og-default.webp');return `<article class="product-card" data-id="${p.id}"><div class="product-media"><a href="${url}"><img src="${img}" width="720" height="900" loading="lazy" alt="${UI.esc(l.name)}"></a>${p.new?`<span class="badge">${lang==='fr'?'Nouveau':lang==='ar'?'جديد':'New'}</span>`:''}<button class="heart ${Wishlist.has(p.id)?'active':''}" data-wish="${p.id}" aria-label="Wishlist">♡</button></div><div class="product-meta"><p class="eyebrow">${UI.esc(l.category||'')}</p><h3><a href="${url}">${UI.esc(l.name)}</a></h3><div class="product-row"><span>${C.label}</span>${sale(p)}</div></div></article>`};
- const q=document.querySelector('[data-filter-search]'),cat=document.querySelector('[data-filter-category]'),ori=document.querySelector('[data-filter-orientation]'),price=document.querySelector('[data-filter-price]'),size=document.querySelector('[data-filter-size]'),palette=document.querySelector('[data-filter-palette]'),avail=document.querySelector('[data-filter-availability]'),sort=document.querySelector('[data-sort]'),count=document.querySelector('[data-result-count]'),reset=document.querySelector('[data-reset-filters]');
- function render(){let a=[...(window.PRODUCTS||[])];const s=q?.value.trim().toLowerCase();if(s)a=a.filter(p=>[p.locale?.[lang]?.name,p.locale?.[lang]?.category,p.locale?.[lang]?.short,...(p.palette||[])].join(' ').toLowerCase().includes(s));if(cat?.value)a=a.filter(p=>p.category===cat.value);if(ori?.value)a=a.filter(p=>p.orientation===ori.value);if(price?.value==='under300')a=a.filter(p=>p.basePrice<300);else if(price?.value==='300-349')a=a.filter(p=>p.basePrice>=300&&p.basePrice<=349);else if(price?.value==='350plus')a=a.filter(p=>p.basePrice>=350);if(size?.value)a=a.filter(p=>(p.sizes||[]).some(x=>x.id===size.value));if(palette?.value)a=a.filter(p=>(p.palette||[]).includes(palette.value));if(avail?.value==='in')a=a.filter(p=>p.stock);if(sort?.value==='new')a.sort((x,y)=>Number(y.new)-Number(x.new));if(sort?.value==='low')a.sort((x,y)=>x.basePrice-y.basePrice);if(sort?.value==='high')a.sort((x,y)=>y.basePrice-x.basePrice);if(sort?.value==='popular'||sort?.value==='featured')a.sort((x,y)=>Number(y.featured)-Number(x.featured));count&&(count.textContent=a.length);root.innerHTML=a.length?a.map(card).join(''):`<div class="empty-state product-empty"><strong>${C.empty}</strong><span>${C.hint}</span></div>`;root.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>{Wishlist.toggle(b.dataset.wish);b.classList.toggle('active',Wishlist.has(b.dataset.wish))})}
- [q,cat,ori,price,size,palette,avail,sort].forEach(x=>x?.addEventListener(x===q?'input':'change',render));reset?.addEventListener('click',()=>{[q,cat,ori,price,size,palette,avail].forEach(x=>x&&(x.value=''));sort&&(sort.value='featured');render()});document.addEventListener('products:loaded',render);render();})();
+(() => {
+  'use strict';
+
+  const root = document.querySelector('[data-shop-grid]');
+  if (!root) return;
+
+  const lang = document.documentElement.lang || 'fr';
+  const T = {
+    fr: {
+      emptyTitle: 'Aucune œuvre publiée pour le moment',
+      emptyHint: 'Les peintures originales de Mbarek Timari apparaîtront ici dès leur mise en ligne.',
+      emptyCta: 'Découvrir l’artiste',
+      noMatchTitle: 'Aucune œuvre ne correspond à ces filtres',
+      noMatchHint: 'Essayez d’élargir votre recherche ou réinitialisez les filtres.',
+      reset: 'Réinitialiser les filtres',
+      errorTitle: 'Impossible de charger le catalogue',
+      errorHint: 'Vérifiez votre connexion et réessayez.',
+      retry: 'Réessayer',
+      sold: 'Vendue',
+      newTag: 'Nouveau',
+      wishAdd: 'Ajouter aux favoris',
+      wishRemove: 'Retirer des favoris'
+    },
+    ar: {
+      emptyTitle: 'لا توجد أعمال منشورة حالياً',
+      emptyHint: 'ستظهر اللوحات الأصلية للفنان مبارك تيماري هنا فور نشرها.',
+      emptyCta: 'تعرف على الفنان',
+      noMatchTitle: 'لا توجد لوحة تطابق هذه التصفيات',
+      noMatchHint: 'جرّب تعديل البحث أو إعادة تعيين التصفيات.',
+      reset: 'إعادة التعيين',
+      errorTitle: 'تعذر تحميل الكتالوج حالياً',
+      errorHint: 'تحقق من الاتصال بالإنترنت ثم أعد المحاولة.',
+      retry: 'إعادة المحاولة',
+      sold: 'مباعة',
+      newTag: 'جديد',
+      wishAdd: 'إضافة إلى المفضلة',
+      wishRemove: 'إزالة من المفضلة'
+    },
+    en: {
+      emptyTitle: 'No paintings published yet',
+      emptyHint: 'Original paintings by Mbarek Timari will appear here as soon as they are published.',
+      emptyCta: 'About the artist',
+      noMatchTitle: 'No paintings match these filters',
+      noMatchHint: 'Try broadening your search or reset the filters.',
+      reset: 'Reset filters',
+      errorTitle: 'Could not load the catalogue',
+      errorHint: 'Check your connection and try again.',
+      retry: 'Try again',
+      sold: 'Sold',
+      newTag: 'New',
+      wishAdd: 'Add to favourites',
+      wishRemove: 'Remove from favourites'
+    }
+  }[lang];
+
+  const esc = (v) =>
+    window.UI?.esc
+      ? window.UI.esc(v)
+      : String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const money = (v) => (window.UI?.moneyHtml ? window.UI.moneyHtml(v) : `<bdi dir="ltr">${Math.round(Number(v || 0))} MAD</bdi>`);
+  const aboutHref = () =>
+    window.sitePath(lang === 'fr' ? '/a-propos.html' : lang === 'ar' ? '/ar/a-propos.html' : '/en/about.html');
+
+  const q = document.querySelector('[data-filter-search]');
+  const tech = document.querySelector('[data-filter-technique]');
+  const ori = document.querySelector('[data-filter-orientation]');
+  const avail = document.querySelector('[data-filter-availability]');
+  const sort = document.querySelector('[data-sort]');
+  const count = document.querySelector('[data-result-count]');
+  const resetBtn = document.querySelector('[data-reset-filters]');
+
+  // Mobile filter drawer wiring
+  const filterDrawer = document.querySelector('#shop-filters') || document.querySelector('.filters');
+  const backdrop = document.querySelector('.backdrop');
+  const mobileBtns = [...document.querySelectorAll('[data-mobile-filter]')];
+
+  function setFiltersOpen(open) {
+    if (!filterDrawer) return;
+    filterDrawer.classList.toggle('open', open);
+    mobileBtns.forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    if (backdrop) {
+      if (open) {
+        backdrop.hidden = false;
+        requestAnimationFrame(() => backdrop.classList.add('show'));
+      } else if (!document.querySelector('.drawer.open')) {
+        backdrop.classList.remove('show');
+        setTimeout(() => {
+          if (!backdrop.classList.contains('show')) backdrop.hidden = true;
+        }, 220);
+      }
+    }
+    document.body.classList.toggle('lock', open);
+    if (open) filterDrawer.querySelector('input,select,button')?.focus();
+  }
+
+  mobileBtns.forEach((btn) => {
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'shop-filters');
+    btn.addEventListener('click', () => {
+      const isOpen = filterDrawer?.classList.contains('open');
+      setFiltersOpen(!isOpen);
+    });
+  });
+
+  backdrop?.addEventListener('click', () => setFiltersOpen(false));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && filterDrawer?.classList.contains('open')) setFiltersOpen(false);
+  });
+
+  // Restore filter state from URL query params
+  const params = new URLSearchParams(location.search);
+  if (q && params.get('q')) q.value = params.get('q');
+  if (tech && params.get('technique')) tech.value = params.get('technique');
+  if (ori && params.get('orientation')) ori.value = params.get('orientation');
+  if (avail && params.get('avail')) avail.value = params.get('avail');
+  if (sort && params.get('sort')) sort.value = params.get('sort');
+
+  function syncUrl() {
+    try {
+      const u = new URL(location.href);
+      const setOrDel = (k, val) => (val ? u.searchParams.set(k, val) : u.searchParams.delete(k));
+      setOrDel('q', q?.value.trim());
+      setOrDel('technique', tech?.value);
+      setOrDel('orientation', ori?.value);
+      setOrDel('avail', avail?.value);
+      setOrDel('sort', sort?.value && sort.value !== 'featured' ? sort.value : '');
+      history.replaceState({}, '', u);
+    } catch {}
+  }
+
+  function clearFilters() {
+    if (q) q.value = '';
+    if (tech) tech.value = '';
+    if (ori) ori.value = '';
+    if (avail) avail.value = '';
+    if (sort) sort.value = 'featured';
+    render(true);
+  }
+
+  function card(p) {
+    const loc = p.locale?.[lang] || p.locale?.fr || {};
+    const url = window.productUrl ? window.productUrl(p, lang) : '#';
+    const img = p.images?.[0] || window.UI?.NEUTRAL_IMG || '';
+    const meta = window.formatArtworkMeta ? window.formatArtworkMeta(p, lang) : '';
+    const wished = !!window.Wishlist?.has?.(p.id);
+
+    const price =
+      p.compareAt && p.compareAt > p.basePrice
+        ? `<span class="price-inline"><span class="price-old">${money(p.compareAt)}</span><strong class="price-new">${money(p.basePrice)}</strong></span>`
+        : `<strong>${money(p.basePrice)}</strong>`;
+
+    const avail = window.artworkAvailability ? window.artworkAvailability(p) : (p.stock ? 'available' : 'unavailable');
+    const availLabel = window.artworkAvailabilityLabel ? window.artworkAvailabilityLabel(p, lang) : T.sold;
+
+    const badge = avail !== 'available'
+      ? `<span class="badge badge-${esc(avail)}">${esc(availLabel)}</span>`
+      : p.new
+      ? `<span class="badge">${esc(T.newTag)}</span>`
+      : '';
+
+    return `
+      <article class="product-card" data-id="${esc(p.id)}">
+        <div class="product-media">
+          <a href="${esc(url)}">
+            <img
+              src="${esc(img)}"
+              width="720"
+              height="900"
+              loading="lazy"
+              decoding="async"
+              alt="${esc(loc.name || 'Mbarek Timari')}"
+              style="${window.artworkTransitionName?.(p) ? `view-transition-name: ${esc(window.artworkTransitionName(p))}` : ''}"
+            >
+          </a>
+          ${badge}
+          <button
+            type="button"
+            class="heart ${wished ? 'active' : ''}"
+            data-wish="${esc(p.id)}"
+            aria-label="${esc(wished ? T.wishRemove : T.wishAdd)}"
+            aria-pressed="${wished ? 'true' : 'false'}"
+          >
+            <i data-lucide="heart" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="product-meta">
+          <h3><a href="${esc(url)}">${esc(loc.name || '')}</a></h3>
+          ${meta ? `<p class="artwork-specs">${esc(meta)}</p>` : ''}
+          <div class="product-row">
+            ${avail === 'available' ? price : `<span class="sold-label status-text-${esc(avail)}">${esc(availLabel)}</span>`}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderSkeletons(n = 6) {
+    root.setAttribute('aria-busy', 'true');
+    root.innerHTML = Array.from({ length: n }, () => `
+      <article class="sk-card" aria-hidden="true">
+        <div class="sk-box sk-card-media"></div>
+        <div class="sk-card-meta">
+          <div class="sk-line sk-card-title"></div>
+          <div class="sk-line sk-card-specs"></div>
+          <div class="sk-line sk-card-price"></div>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function render(pushUrl = false) {
+    if (pushUrl) syncUrl();
+    if (!window.PRODUCTS_READY) {
+      renderSkeletons(6);
+      return;
+    }
+    root.removeAttribute('aria-busy');
+
+    if (window.PRODUCTS_ERROR) {
+      if (count) count.textContent = '0';
+      root.innerHTML = `
+        <div class="empty-state product-empty">
+          <strong>${esc(T.errorTitle)}</strong>
+          <span>${esc(T.errorHint)}</span>
+          <div class="empty-state-actions">
+            <button type="button" class="btn btn-secondary" data-retry-products>${esc(T.retry)}</button>
+          </div>
+        </div>
+      `;
+      root.querySelector('[data-retry-products]')?.addEventListener('click', () => window.reloadProducts?.());
+      return;
+    }
+
+    const all = [...(window.PRODUCTS || [])];
+    if (!all.length) {
+      if (count) count.textContent = '0';
+      root.innerHTML = `
+        <div class="empty-state product-empty">
+          <strong>${esc(T.emptyTitle)}</strong>
+          <span>${esc(T.emptyHint)}</span>
+          <div class="empty-state-actions">
+            <a class="btn btn-secondary" href="${esc(aboutHref())}">${esc(T.emptyCta)}</a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    let list = [...all];
+    const query = q?.value.trim().toLowerCase() || '';
+    if (query) {
+      list = list.filter((p) => {
+        const loc = p.locale?.[lang] || p.locale?.fr || {};
+        const haystack = [loc.name, loc.category, loc.short, p.technique, p.year ? String(p.year) : '']
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(query);
+      });
+    }
+
+    if (tech?.value) {
+      list = list.filter((p) => p.techniqueKey === tech.value);
+    }
+    if (ori?.value) {
+      list = list.filter((p) => p.orientation === ori.value);
+    }
+    if (avail?.value === 'in') {
+      list = list.filter((p) => p.stock);
+    }
+
+    const sortVal = sort?.value || 'featured';
+    if (sortVal === 'new') list.sort((a, b) => Number(b.new) - Number(a.new));
+    else if (sortVal === 'low') list.sort((a, b) => a.basePrice - b.basePrice);
+    else if (sortVal === 'high') list.sort((a, b) => b.basePrice - a.basePrice);
+    else list.sort((a, b) => Number(b.featured) - Number(a.featured) || Number(b.stock) - Number(a.stock));
+
+    if (count) count.textContent = String(list.length);
+
+    if (!list.length) {
+      root.innerHTML = `
+        <div class="empty-state product-empty">
+          <strong>${esc(T.noMatchTitle)}</strong>
+          <span>${esc(T.noMatchHint)}</span>
+          <div class="empty-state-actions">
+            <button type="button" class="btn btn-secondary" data-inline-reset>${esc(T.reset)}</button>
+          </div>
+        </div>
+      `;
+      root.querySelector('[data-inline-reset]')?.addEventListener('click', clearFilters);
+      return;
+    }
+
+    root.innerHTML = list.map(card).join('');
+    root.querySelectorAll('[data-wish]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const active = window.Wishlist?.toggle?.(b.dataset.wish);
+        b.classList.toggle('active', !!active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.setAttribute('aria-label', active ? T.wishRemove : T.wishAdd);
+        window.UI?.popEl?.(b);
+      });
+    });
+    window.UI?.refreshIcons?.();
+  }
+
+  [q, tech, ori, avail, sort].forEach((el) => {
+    if (!el) return;
+    el.addEventListener(el === q ? 'input' : 'change', () => render(true));
+  });
+
+  resetBtn?.addEventListener('click', clearFilters);
+  document.addEventListener('products:loaded', () => render(false));
+  if (window.PRODUCTS_READY) render(false);
+  else renderSkeletons(6);
+})();
